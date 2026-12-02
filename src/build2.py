@@ -271,6 +271,7 @@ CONSENT_JS='''
 '''
 
 LOGO='<img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-11 w-auto" width="150" height="44">'
+NAVLOGO='<img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-12 sm:h-16 w-auto" width="218" height="64">'
 WORD=''
 
 LINKS=[('gestao.html','O portal'),('blog.html','Blog'),('sobre.html','Sobre')]
@@ -283,8 +284,8 @@ def nav(cur):
     a+=f'<a href="{PORTAL_URL}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 px-4 py-2 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap"><i data-lucide="log-in" class="w-4 h-4"></i>Acesse o Portal Convivus</a>'
     m+=f'<a href="{PORTAL_URL}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center justify-center gap-2 border border-emerald-600 text-emerald-700 px-4 py-3 rounded-full text-center"><i data-lucide="log-in" class="w-4 h-4"></i>Acesse o Portal Convivus</a>'
     return f'''<nav class="fixed top-0 w-full z-50 glass-effect" style="padding-top:env(safe-area-inset-top,0px)">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-16">
-  <a href="index.html" class="flex items-center gap-2">{LOGO}{WORD}</a>
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-16 sm:h-20">
+  <a href="index.html" class="flex items-center gap-2">{NAVLOGO}{WORD}</a>
   <div class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium">{a}<a href="contato.html" class="bg-emerald-600 text-white px-4 py-2 rounded-full hover:bg-emerald-700 transition-colors">Falar conosco</a></div>
   <button id="mbtn" class="lg:hidden text-sm font-semibold border border-gray-300 rounded-full px-4 py-2" aria-expanded="false" aria-controls="mpanel" type="button">Menu</button>
  </div>
