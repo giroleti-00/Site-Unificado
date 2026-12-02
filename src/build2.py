@@ -270,7 +270,7 @@ CONSENT_JS='''
 })();
 '''
 
-LOGO='<img src="assets/logo-convivus.png" alt="Convivus" class="h-9 w-auto" width="161" height="36">'
+LOGO='<img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-11 w-auto" width="150" height="44">'
 WORD=''
 
 LINKS=[('gestao.html','O portal'),('blog.html','Blog'),('sobre.html','Sobre')]
@@ -462,7 +462,7 @@ mods=[('wrench','bg-emerald-100','text-emerald-600','Manutenção','normativa','
 ('message-square-warning','bg-violet-100','text-violet-600','Chamados e','ocorrências','Problemas registrados e acompanhados. O Livro de Ocorrências só recebe novos registros.'),
 ('building-2','bg-teal-100','text-teal-600','Vários','condomínios','Uma conta para quem administra mais de um condomínio, com perfis de acesso por função.')]
 cards=''.join(small(i,b,t,a,c,d) for i,b,t,a,c,d in mods)
-ges='<div class="mb-8 rv"><img src="assets/logo-convivus.png" alt="Convivus" class="h-14 w-auto"></div>'+head('layout-dashboard','Portal Convivus','Conformidade não é um extra.','É o coração do portal.','Enquanto muitos aplicativos de condomínio concentram seus esforços na gestão financeira, o Convivus olha para um ponto essencial da administração condominial: a organização, o acompanhamento e o registro das responsabilidades do síndico.\n\nManutenções, documentos, prazos, ocorrências e comunicação entre moradores, tudo conectado em um só lugar.\n\nPorque administrar um condomínio vai muito além de números. É cuidar, prevenir, organizar e manter tudo em dia.')
+ges='<div class="mb-8 rv"><img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-[4.5rem] w-auto" width="245" height="72"></div>'+head('layout-dashboard','Portal Convivus','Conformidade não é um extra.','É o coração do portal.','Enquanto muitos aplicativos de condomínio concentram seus esforços na gestão financeira, o Convivus olha para um ponto essencial da administração condominial: a organização, o acompanhamento e o registro das responsabilidades do síndico.\n\nManutenções, documentos, prazos, ocorrências e comunicação entre moradores, tudo conectado em um só lugar.\n\nPorque administrar um condomínio vai muito além de números. É cuidar, prevenir, organizar e manter tudo em dia.')
 ges+='''<section class="grid gap-4 lg:grid-cols-5 mb-16">
  <div class="lg:col-span-3 relative rounded-3xl overflow-hidden shadow-2xl min-h-[280px] lg:min-h-[420px] rv"><img src="assets/portal-notebook.jpg" alt="Portal Convivus aberto em um tablet com teclado, sobre uma mesa" loading="lazy" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/70 to-transparent text-white"><p class="font-serif text-xl">Sem aplicativo para instalar</p><p class="text-sm text-white/85">Abre no navegador do computador, do tablet e do celular.</p></div></div>
  <div class="lg:col-span-2 relative rounded-3xl overflow-hidden shadow-xl min-h-[320px] rv d2"><img src="assets/portal-celular.jpg" alt="Mão segurando um celular com o portal do condomínio aberto, no hall do prédio" loading="lazy" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/70 to-transparent text-white"><p class="font-serif text-xl">Avisos na mão do morador</p><p class="text-sm text-white/85">Mural, chamados e documentos no celular.</p></div></div>
@@ -599,7 +599,7 @@ g=f'''<div class="max-w-4xl mb-14 rv">{pill('book-open','Guia para síndicos')}<
 {faq(GFAQ)}</section>
 
 <section class="mt-24 rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-800 text-white p-8 lg:p-12 shadow-2xl rv grid gap-6 lg:grid-cols-2 items-center">
-<div><img src="assets/logo-convivus.png" alt="Convivus" class="h-10 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Cada rotina ligada à norma, <span class="italic font-light text-emerald-200">com prazo e prova</span></h2></div>
+<div><img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-12 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Cada rotina ligada à norma, <span class="italic font-light text-emerald-200">com prazo e prova</span></h2></div>
 <div class="grid gap-5"><p class="text-emerald-50/90 leading-relaxed">No Convivus, cada item de manutenção vem vinculado à norma, com periodicidade, responsável, aviso de vencimento e histórico de execução.</p><div class="flex flex-wrap gap-3"><a href="gestao.html" class="bg-white text-emerald-800 px-6 py-3 rounded-full font-semibold hover:bg-emerald-50 transition-colors">Ver o Convivus</a><a href="contato.html" class="border border-white/50 px-6 py-3 rounded-full font-semibold hover:bg-white/10 transition-colors">Fale conosco</a></div></div>
 </section>
 <p class="mt-8 text-xs text-gray-500 max-w-3xl rv">Este guia é informativo e não substitui a orientação de um profissional habilitado nem de um advogado.</p>
@@ -644,7 +644,7 @@ p=f'''<div class="max-w-4xl mb-14 rv">{pill('flame','Guia para síndicos')}<h1 c
 {faq(PFAQ)}</section>
 
 <section class="mt-24 rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-800 text-white p-8 lg:p-12 shadow-2xl rv grid gap-6 lg:grid-cols-2 items-center">
-<div><img src="assets/logo-convivus.png" alt="Convivus" class="h-10 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Licença de incêndio <span class="italic font-light text-emerald-200">com aviso antes de vencer</span></h2></div>
+<div><img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-12 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Licença de incêndio <span class="italic font-light text-emerald-200">com aviso antes de vencer</span></h2></div>
 <div class="grid gap-5"><p class="text-emerald-50/90 leading-relaxed">O Convivus controla APPCI e AVCB por estado, com aviso antes da renovação. Já vem preenchido para o Rio Grande do Sul.</p><div class="flex flex-wrap gap-3"><a href="gestao.html" class="bg-white text-emerald-800 px-6 py-3 rounded-full font-semibold hover:bg-emerald-50 transition-colors">Ver o Convivus</a><a href="gestao.html#valores" class="border border-white/50 px-6 py-3 rounded-full font-semibold hover:bg-white/10 transition-colors">Ver valores</a></div></div>
 </section>
 <p class="mt-8 text-xs text-gray-500 max-w-3xl rv">Este guia é informativo e não substitui a orientação do Corpo de Bombeiros, de um profissional habilitado nem de um advogado.</p>
@@ -686,7 +686,7 @@ for po in POSTS:
 {cover_html}<article class="post max-w-3xl rv">{po['body']}</article>
 {fq_html}
 <section class="mt-20 rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-800 text-white p-8 lg:p-12 shadow-2xl rv grid gap-6 lg:grid-cols-2 items-center">
-<div><img src="assets/logo-convivus.png" alt="Convivus" class="h-10 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Prazo, responsável <span class="italic font-light text-emerald-200">e prova, num só lugar</span></h2></div>
+<div><img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-12 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Prazo, responsável <span class="italic font-light text-emerald-200">e prova, num só lugar</span></h2></div>
 <div class="grid gap-5"><p class="text-emerald-50/90 leading-relaxed">O Convivus reúne manutenção ligada às normas, licenças com aviso de renovação, documentos com histórico e mural com confirmação de leitura.</p><div class="flex flex-wrap gap-3"><a href="gestao.html" class="bg-white text-emerald-800 px-6 py-3 rounded-full font-semibold hover:bg-emerald-50 transition-colors">Ver o Convivus</a><a href="contato.html" class="border border-white/50 px-6 py-3 rounded-full font-semibold hover:bg-white/10 transition-colors">Fale conosco</a></div></div>
 </section>
 {outros_html}
