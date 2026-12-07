@@ -9,9 +9,14 @@ O JSON é uma lista de artigos com os mesmos campos de POSTS:
     opcionalmente, faq (lista de [pergunta, resposta]) e a foto de capa:
     image e image_og (nomes de arquivos já colocados em src/assets_src) e image_alt.
 
+A data de cada artigo vira o dia em que ele entra no site (se a data pedida já
+passou) e o horário fica em published_at, para o artigo novo aparecer sempre
+primeiro, à esquerda, na listagem do blog.
+
 Artigos cujo slug já existe são ignorados, então rodar duas vezes não duplica nada.
 Imprime os slugs adicionados, um por linha.
 """
+import datetime
 import json
 import os
 import re
@@ -70,6 +75,7 @@ def to_block(p):
         f'        "title": {j(plain(p["title"]))},',
         f'        "desc": {j(plain(p["desc"]))},',
         f'        "date": {j(p["date"])},',
+        f'        "published_at": {j(p["published_at"])},',
         f'        "cat": {j(plain(p["cat"]))},',
         f'        "icon": {j(p["icon"])},',
         f'        "read": {int(p["read"])},',
@@ -97,6 +103,13 @@ def main(path):
     novos = [p for p in posts if p.get('slug') not in slugs]
     if not novos:
         return []
+    agora = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+    hoje = agora.strftime('%Y-%m-%d')
+    for i, p in enumerate(novos):
+        if not p.get('date') or p['date'] < hoje:
+            p['date'] = hoje
+        # segundos distintos para manter a ordem do lote
+        p['published_at'] = (agora + datetime.timedelta(seconds=i)).strftime('%Y-%m-%dT%H:%M:%S-03:00')
     blocks = '\n'.join(to_block(p) for p in novos)
     idx = src.rstrip().rfind(']')
     if idx < 0:

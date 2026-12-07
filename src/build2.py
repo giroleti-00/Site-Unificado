@@ -660,7 +660,8 @@ from blog_posts import POSTS
 MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
 def data_br(iso):
     a,m,d=iso.split('-'); return f'{int(d)} de {MESES[int(m)-1]} de {a}'
-POSTS=sorted(POSTS,key=lambda x:x['date'],reverse=True)
+# mais recente primeiro (à esquerda); no mesmo dia, o publicado por último vem antes
+POSTS=sorted(POSTS,key=lambda x:(x['date'],x.get('published_at','')),reverse=True)
 def purl(po): return f"blog-{po['slug']}.html"
 
 def card_post(po):
