@@ -6,7 +6,8 @@ Usado pelo Estúdio do Blog Convivus (publicação automática), mas funciona à
 
 O JSON é uma lista de artigos com os mesmos campos de POSTS:
     slug, title, desc, date (AAAA-MM-DD), cat, icon, read, body (HTML) e,
-    opcionalmente, faq (lista de [pergunta, resposta]).
+    opcionalmente, faq (lista de [pergunta, resposta]) e a foto de capa:
+    image e image_og (nomes de arquivos já colocados em src/assets_src) e image_alt.
 
 Artigos cujo slug já existe são ignorados, então rodar duas vezes não duplica nada.
 Imprime os slugs adicionados, um por linha.
@@ -54,6 +55,14 @@ def to_block(p):
     if not re.fullmatch(r'[a-z0-9-]+', p['icon']):
         raise ValueError(f'ícone inválido em {p["slug"]}: {p["icon"]}')
     check_body(p['body'])
+    for k in ('image', 'image_og'):
+        if p.get(k):
+            if not re.fullmatch(r'[a-z0-9-]+\.(jpg|png|webp)', p[k]):
+                raise ValueError(f'nome de imagem inválido em {p["slug"]}: {p[k]}')
+            if not os.path.isfile(os.path.join(HERE, 'assets_src', p[k])):
+                raise ValueError(f'imagem não encontrada em src/assets_src: {p[k]}')
+    if p.get('image_og') and not p.get('image'):
+        raise ValueError(f'{p["slug"]}: image_og sem image')
     j = lambda v: json.dumps(v, ensure_ascii=False)
     lines = [
         '    {',
@@ -66,6 +75,11 @@ def to_block(p):
         f'        "read": {int(p["read"])},',
         f'        "body": {j(p["body"].strip())},',
     ]
+    if p.get('image'):
+        lines.append(f'        "image": {j(p["image"])},')
+        if p.get('image_og'):
+            lines.append(f'        "image_og": {j(p["image_og"])},')
+        lines.append(f'        "image_alt": {j(plain(p.get("image_alt") or ""))},')
     faq = [x for x in (p.get('faq') or []) if len(x) == 2 and x[0] and x[1]]
     if faq:
         lines.append('        "faq": [')
