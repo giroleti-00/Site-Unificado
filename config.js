@@ -11,7 +11,9 @@
 window.CF_FORM = {
   provider: 'web3forms',
   endpoint: '',
-  accessKey: '26e2bc49-3639-4a82-84eb-eab2796f7334'
+  accessKey: '26e2bc49-3639-4a82-84eb-eab2796f7334',
+  // Segunda chave (opcional) só para os leads dos e-books: manda uma cópia para o Gmail que o robô lê.
+  leadsKey: ''
 };
 
 // Google Analytics 4. O código do Google só é carregado depois que o visitante clica em Aceitar

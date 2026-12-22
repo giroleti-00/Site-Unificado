@@ -136,6 +136,41 @@ JS='''
       document.getElementById('price-note').textContent=notes[c];
     });});
   }
+  var ef=document.getElementById('ebook-form');
+  if(ef){
+    var EC=window.CF_FORM||{};
+    var ebtn=ef.querySelector('button[type=submit]');
+    ef.addEventListener('submit',function(e){
+      e.preventDefault();
+      var g=function(id){var x=document.getElementById(id);return x?(x.value||'').trim():'';};
+      var st=document.getElementById('eb-status');
+      if(g('eb-hp')) return;
+      var nome=g('eb-nome'),mail=g('eb-email');
+      if(!nome){st.textContent='Informe o seu nome.';document.getElementById('eb-nome').focus();return;}
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(mail)){st.textContent='Informe um e-mail válido.';document.getElementById('eb-email').focus();return;}
+      if(!document.getElementById('eb-ok').checked){st.textContent='Para baixar, marque que concorda com a Política de Privacidade.';document.getElementById('eb-ok').focus();return;}
+      var qs=new URLSearchParams(location.search),ref='';
+      try{ref=document.referrer?new URL(document.referrer).hostname:'';}catch(x){}
+      var origem=qs.get('utm_source')||qs.get('origem')||(/instagram/.test(ref)?'instagram':ref?ref.replace(/^www\\./,''):'direto');
+      var tit=ef.getAttribute('data-titulo'),slug=ef.getAttribute('data-slug');
+      var d={name:nome,email:mail,condominio:g('eb-cond'),perfil:g('eb-papel'),ebook:tit,ebook_slug:slug,origem:origem,consentimento:'sim',pagina:location.pathname};
+      var txt='Novo lead do e-book "'+tit+'".\\n\\nNome: '+nome+'\\nE-mail: '+mail+'\\nPerfil: '+d.perfil+'\\nCondomínio: '+(d.condominio||'-')+'\\nOrigem: '+origem+'\\nConsentimento LGPD: sim';
+      var keys=[EC.accessKey,EC.leadsKey].filter(function(k,i,a){return k&&a.indexOf(k)===i;});
+      try{ if(window.cfTrack) cfTrack('generate_lead',{form_name:'ebook',ebook:slug,origem:origem}); }catch(x){}
+      st.textContent='Enviando...';ebtn.disabled=true;
+      var done=function(){
+        ebtn.disabled=false;ef.hidden=true;
+        var ok=document.getElementById('eb-done');ok.hidden=false;
+        var a=document.getElementById('eb-dl');try{a.focus();a.click();}catch(x){}
+      };
+      if(!keys.length){done();return;}
+      Promise.all(keys.map(function(k){
+        return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify(Object.assign({access_key:k,subject:'Lead e-book: '+tit,from_name:'Site Convivus (e-book)',replyto:mail,message:txt},d))})
+          .then(function(r){return r.ok;}).catch(function(){return false;});
+      })).then(done,done);
+    });
+  }
   var f=document.getElementById('msg-form');
   if(f){
     var C=window.CF_FORM||{};
@@ -663,6 +698,20 @@ def data_br(iso):
 # mais recente primeiro (à esquerda); no mesmo dia, o publicado por último vem antes
 POSTS=sorted(POSTS,key=lambda x:(x['date'],x.get('published_at','')),reverse=True)
 def purl(po): return f"blog-{po['slug']}.html"
+from ebooks import EBOOKS
+EBOOKS=sorted(EBOOKS,key=lambda e:e.get('date',''),reverse=True)
+EB_BY_POST={e['post_slug']:e for e in reversed(EBOOKS) if e.get('post_slug')}
+def eurl(e): return f"ebook-{e['slug']}.html"
+def eb_cta(e,compact=False):
+    if compact:
+        return f"""<aside class="not-prose my-10 rounded-3xl border border-emerald-100 bg-emerald-50 p-6 flex flex-wrap items-center gap-4 justify-between"><div class="flex items-start gap-3 min-w-0"><span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-5 h-5 text-emerald-700"></i></span><div class="min-w-0"><p class="text-xs font-semibold text-emerald-700 mb-1">E-book gratuito</p><p class="font-semibold text-gray-900 leading-snug">{e['titulo']}</p></div></div><a href="{eurl(e)}" class="bg-emerald-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors">Baixar grátis</a></aside>"""
+    capa=f'<img src="assets/ebooks/{e["capa"]}" alt="Capa do e-book {e["titulo"]}" width="420" height="594" loading="lazy" class="w-40 h-auto rounded-2xl shadow-xl border border-white/20 shrink-0">' if e.get('capa') else ''
+    pts=''.join(f'<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 mt-1 text-emerald-200 shrink-0"></i><span>{p}</span></li>' for p in e['pontos'][:4])
+    return f"""<section class="mt-16 max-w-3xl rounded-3xl bg-gradient-to-br from-teal-700 to-emerald-900 text-white p-8 shadow-2xl rv flex flex-col sm:flex-row gap-6 items-start">{capa}<div class="min-w-0"><p class="text-xs font-semibold text-emerald-200 mb-2">E-book gratuito</p><h2 class="font-serif text-2xl font-medium leading-tight">{e['titulo']}</h2><p class="text-emerald-50/90 mt-2 leading-relaxed">{e['subtitulo']}</p><ul class="mt-4 grid gap-1.5 text-sm text-emerald-50">{pts}</ul><a href="{eurl(e)}" class="mt-6 inline-flex bg-white text-emerald-800 px-6 py-3 rounded-full font-semibold hover:bg-emerald-50 transition-colors">Baixar o e-book grátis</a></div></section>"""
+def eb_mid(body,e):
+    parts=body.split('<h2')
+    if len(parts)<4: return body
+    return '<h2'.join(parts[:3])+eb_cta(e,True)+'<h2'+'<h2'.join(parts[3:])
 
 def card_post(po):
     cover=f"""<div class="-m-6 mb-0 overflow-hidden rounded-t-3xl"><img src="assets/{po['image']}" alt="{po.get('image_alt','')}" width="1600" height="893" loading="lazy" class="w-full h-auto block group-hover:scale-105 transition-transform duration-500"></div>""" if po.get('image') else f"""<div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"><i data-lucide="{po['icon']}" class="w-5 h-5 text-emerald-600"></i></div>"""
@@ -685,7 +734,8 @@ for po in POSTS:
     outros_html=('<section class="mt-20"><div class="max-w-3xl mb-6 rv"><h2 class="font-serif text-2xl lg:text-3xl font-medium">Continue <span class="italic font-light text-emerald-700">lendo</span></h2></div><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">'+''.join(card_post(x) for x in outros)+'</div></section>') if outros else ''
     art=f"""<a href="blog.html" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:gap-3 transition-all mb-8 rv"><i data-lucide="arrow-left" class="w-4 h-4"></i>Todos os artigos</a>
 <header class="max-w-3xl mb-10 rv">{pill(po['icon'],po['cat'])}<h1 class="text-3xl sm:text-4xl lg:text-5xl leading-[1.1] font-medium tracking-tight font-serif">{po['title']}</h1><p class="text-lg text-gray-600 mt-5 leading-relaxed">{po['desc']}</p><p class="mt-5 text-sm text-gray-500 flex flex-wrap items-center gap-x-4 gap-y-1"><span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i><time datetime="{po['date']}">{data_br(po['date'])}</time></span><span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>{po['read']} min de leitura</span><span class="inline-flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-emerald-600"></i>Equipe Convivus</span></p></header>
-{cover_html}<article class="post max-w-3xl rv">{po['body']}</article>
+{cover_html}<article class="post max-w-3xl rv">{eb_mid(po['body'],EB_BY_POST[po['slug']]) if po['slug'] in EB_BY_POST else po['body']}</article>
+{eb_cta(EB_BY_POST[po['slug']]) if po['slug'] in EB_BY_POST else ''}
 {fq_html}
 <section class="mt-20 rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-800 text-white p-8 lg:p-12 shadow-2xl rv grid gap-6 lg:grid-cols-2 items-center">
 <div><img src="assets/logo-convivus-natal.png" alt="Convivus" class="h-12 w-auto bg-white rounded-xl p-2 mb-5"><h2 class="font-serif text-2xl lg:text-3xl font-medium leading-tight">Prazo, responsável <span class="italic font-light text-emerald-200">e prova, num só lugar</span></h2></div>
@@ -696,6 +746,38 @@ for po in POSTS:
     ld=[{"@type":"BlogPosting","headline":po['title'],"description":po['desc'],"datePublished":po['date'],"dateModified":po.get('updated',po['date']),"inLanguage":"pt-BR","mainEntityOfPage":SITE+"/"+cp(purl(po)),"author":{"@type":"Organization","name":"Convivus"},"publisher":{"@type":"Organization","name":"Convivus","url":SITE,"logo":{"@type":"ImageObject","url":SITE+"/assets/logo-convivus.png"}},"image":SITE+"/assets/"+po.get("image_og",po.get("image",""))  if po.get("image") else SITE+"/assets/fachada-verde.jpg"}]
     if fq: ld.append(faq_ld(fq))
     page(purl(po),po['title']+' | Convivus','blog.html',art,True,desc=po['desc'],ld=ld,img=('assets/'+po.get('image_og',po['image'])) if po.get('image') else None)
+
+# ================= E-BOOKS (página de cadastro + lista) =================
+PAPEIS=['síndico','síndico profissional','administradora','conselheiro','morador','outro']
+for e in EBOOKS:
+    capa=f'<figure class="rv"><img src="assets/ebooks/{e["capa"]}" alt="Capa do e-book {e["titulo"]}" width="840" height="1188" class="w-full max-w-sm h-auto rounded-3xl shadow-2xl border border-gray-100 mx-auto"></figure>' if e.get('capa') else ''
+    pts=''.join(f'<li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-4 h-4 text-emerald-700"></i></span><span class="text-gray-700 leading-relaxed">{p}</span></li>' for p in e['pontos'])
+    orig=next((po for po in POSTS if po['slug']==e.get('post_slug')),None)
+    lido=f'<p class="mt-6 text-sm text-gray-500">Baseado no artigo <a href="{purl(orig)}" class="font-semibold text-emerald-700 underline underline-offset-2">{orig["title"]}</a>.</p>' if orig else ''
+    eb=f"""<section class="grid gap-10 lg:grid-cols-2 lg:gap-14 items-start">
+<div class="rv">{pill('book-open','E-book gratuito')}<h1 class="text-3xl sm:text-4xl lg:text-5xl leading-[1.1] font-medium tracking-tight font-serif">{e['titulo']}</h1><p class="text-lg text-gray-600 mt-5 leading-relaxed">{e['subtitulo']}</p>
+<h2 class="mt-8 mb-4 font-semibold text-gray-900">O que você vai encontrar</h2><ul class="grid gap-3">{pts}</ul>{lido}<div class="mt-8 hidden lg:block">{capa}</div></div>
+<div class="rounded-3xl bg-white border border-gray-100 shadow-xl p-8 rv d2 lg:sticky lg:top-28">
+<form id="ebook-form" class="grid gap-4" novalidate data-slug="{e['slug']}" data-titulo="{html.escape(e['titulo'],quote=True)}">
+<div><h2 class="font-serif text-2xl font-medium">Baixe grátis</h2><p class="text-sm text-gray-600 mt-1">Informe seu nome e e-mail e o PDF baixa na hora.</p></div>
+<div><label class="lbl" for="eb-nome">Seu nome</label><input class="fld" id="eb-nome" type="text" autocomplete="name" required></div>
+<div><label class="lbl" for="eb-email">Seu e-mail</label><input class="fld" id="eb-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com.br"></div>
+<div class="grid gap-4 sm:grid-cols-2"><div><label class="lbl" for="eb-papel">Você é</label><select class="fld" id="eb-papel">{''.join(f'<option>{x}</option>' for x in PAPEIS)}</select></div><div><label class="lbl" for="eb-cond">Condomínio (opcional)</label><input class="fld" id="eb-cond" type="text"></div></div>
+<div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="eb-hp">Não preencha este campo</label><input id="eb-hp" type="text" tabindex="-1" autocomplete="off"></div>
+<label class="flex gap-3 items-start text-sm text-gray-600"><input id="eb-ok" type="checkbox" class="mt-1 w-4 h-4 accent-emerald-600 shrink-0"><span>Concordo em receber este e-book e outros conteúdos do Convivus por e-mail, conforme a <a href="politica-de-privacidade.html" class="font-semibold text-emerald-700 underline underline-offset-2">Política de Privacidade</a>. Posso cancelar quando quiser.</span></label>
+<button type="submit" class="bg-emerald-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-emerald-700 transition-colors">Quero o e-book</button>
+<p id="eb-status" class="text-sm text-gray-700" role="status"></p>
+</form>
+<div id="eb-done" class="grid gap-4" hidden><span class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center"><i data-lucide="check" class="w-6 h-6 text-emerald-700"></i></span><h2 class="font-serif text-2xl font-medium">Pronto, o e-book é seu</h2><p class="text-gray-600">O download começou. Se não abriu, use o botão abaixo.</p><a id="eb-dl" href="assets/ebooks/{e['pdf']}" download class="inline-flex justify-center bg-emerald-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-emerald-700 transition-colors">Baixar o PDF</a><p class="text-sm text-gray-500">Quer ver como o Convivus organiza isso no seu condomínio? <a href="gestao.html" class="font-semibold text-emerald-700 underline underline-offset-2">Conheça o portal</a>.</p></div>
+</div></section>"""
+    page(eurl(e),e['titulo']+' | E-book grátis Convivus','',eb,True,desc=(e['subtitulo'] or e['titulo'])[:160],
+         ld=[{"@type":"Book","name":e['titulo'],"description":e['subtitulo'],"inLanguage":"pt-BR","bookFormat":"https://schema.org/EBook","isAccessibleForFree":True,"publisher":{"@type":"Organization","name":"Convivus","url":SITE}}],
+         img=('assets/ebooks/'+e['capa']) if e.get('capa') else None)
+def card_eb(e):
+    capa=f'<div class="-m-6 mb-0 bg-emerald-50 flex justify-center p-6 rounded-t-3xl"><img src="assets/ebooks/{e["capa"]}" alt="Capa do e-book {e["titulo"]}" width="420" height="594" loading="lazy" class="h-56 w-auto rounded-xl shadow-lg"></div>' if e.get('capa') else '<div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5 text-emerald-600"></i></div>'
+    return f"""<a href="{eurl(e)}" class="rounded-3xl bg-white border border-gray-100 p-6 flex flex-col gap-4 shadow-lg hover:shadow-xl transition-shadow duration-300 group lift rv overflow-hidden">{capa}<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full self-start">E-book gratuito</span><h2 class="font-serif text-xl font-medium leading-tight">{e['titulo']}</h2><p class="text-sm text-gray-600 leading-relaxed">{e['subtitulo']}</p><span class="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 group-hover:gap-3 transition-all">Baixar grátis <i data-lucide="arrow-right" class="w-4 h-4"></i></span></a>"""
+ebl=head('book-open','E-books','Guias gratuitos','para o síndico','Materiais completos, em PDF, para baixar e guardar. É só informar nome e e-mail.')+(('<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">'+''.join(card_eb(e) for e in EBOOKS)+'</div>') if EBOOKS else '<p class="text-gray-600">O primeiro e-book chega em breve. Enquanto isso, veja os artigos do <a href="blog.html" class="font-semibold text-emerald-700 underline underline-offset-2">blog</a>.</p>')
+page('ebooks.html','E-books grátis para síndicos | Convivus','',ebl,True,desc='E-books gratuitos do Convivus para síndicos: guias em PDF sobre manutenção predial, normas, segurança e convivência em condomínio.')
 
 # ================= PÁGINA 404 =================
 # Cloudflare Pages, Netlify e GitHub Pages usam o 404.html da raiz quando o endereço não existe.
@@ -783,7 +865,9 @@ CONFIG_JS='''// Configuração do envio de e-mail do formulário de contato.
 window.CF_FORM = {
   provider: '',
   endpoint: '',
-  accessKey: ''
+  accessKey: '',
+  // Segunda chave (opcional) só para os leads dos e-books: manda uma cópia para o Gmail que o robô lê.
+  leadsKey: ''
 };
 
 // Google Analytics 4. O código do Google só é carregado depois que o visitante clica em Aceitar
@@ -794,6 +878,8 @@ window.CF_GA = {
   preview: false
 };
 '''
+LEADSKEY=os.environ.get('CF_LEADS_KEY','').strip()
+if LEADSKEY: CONFIG_JS=CONFIG_JS.replace("  leadsKey: ''","  leadsKey: '"+LEADSKEY+"'")
 W3KEY=os.environ.get('CF_WEB3_KEY','26e2bc49-3639-4a82-84eb-eab2796f7334').strip()
 if W3KEY:
     CONFIG_JS=CONFIG_JS.replace("  provider: '',","  provider: 'web3forms',").replace("  accessKey: ''","  accessKey: '"+W3KEY+"'")
@@ -822,7 +908,7 @@ for _f in os.listdir(OUT):
 
 # ================= ARQUIVOS DE SEO (só no build local) =================
 if os.environ.get('CF_FULL')=='1':
-    pages=['index.html','gestao.html','comunicacao.html','blog.html','sobre.html','contato.html','manutencao-predial-normativa.html','ppci-avcb-guia.html','politica-de-privacidade.html']+[purl(po) for po in POSTS]
+    pages=['index.html','gestao.html','comunicacao.html','blog.html','sobre.html','contato.html','manutencao-predial-normativa.html','ppci-avcb-guia.html','politica-de-privacidade.html']+[purl(po) for po in POSTS]+['ebooks.html']+[eurl(e) for e in EBOOKS]
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITE}/{cp(f)}</loc></url>\n' for f in pages)+'</urlset>\n'
     open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
     open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')

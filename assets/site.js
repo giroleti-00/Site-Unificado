@@ -43,6 +43,41 @@
       document.getElementById('price-note').textContent=notes[c];
     });});
   }
+  var ef=document.getElementById('ebook-form');
+  if(ef){
+    var EC=window.CF_FORM||{};
+    var ebtn=ef.querySelector('button[type=submit]');
+    ef.addEventListener('submit',function(e){
+      e.preventDefault();
+      var g=function(id){var x=document.getElementById(id);return x?(x.value||'').trim():'';};
+      var st=document.getElementById('eb-status');
+      if(g('eb-hp')) return;
+      var nome=g('eb-nome'),mail=g('eb-email');
+      if(!nome){st.textContent='Informe o seu nome.';document.getElementById('eb-nome').focus();return;}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){st.textContent='Informe um e-mail válido.';document.getElementById('eb-email').focus();return;}
+      if(!document.getElementById('eb-ok').checked){st.textContent='Para baixar, marque que concorda com a Política de Privacidade.';document.getElementById('eb-ok').focus();return;}
+      var qs=new URLSearchParams(location.search),ref='';
+      try{ref=document.referrer?new URL(document.referrer).hostname:'';}catch(x){}
+      var origem=qs.get('utm_source')||qs.get('origem')||(/instagram/.test(ref)?'instagram':ref?ref.replace(/^www\./,''):'direto');
+      var tit=ef.getAttribute('data-titulo'),slug=ef.getAttribute('data-slug');
+      var d={name:nome,email:mail,condominio:g('eb-cond'),perfil:g('eb-papel'),ebook:tit,ebook_slug:slug,origem:origem,consentimento:'sim',pagina:location.pathname};
+      var txt='Novo lead do e-book "'+tit+'".\n\nNome: '+nome+'\nE-mail: '+mail+'\nPerfil: '+d.perfil+'\nCondomínio: '+(d.condominio||'-')+'\nOrigem: '+origem+'\nConsentimento LGPD: sim';
+      var keys=[EC.accessKey,EC.leadsKey].filter(function(k,i,a){return k&&a.indexOf(k)===i;});
+      try{ if(window.cfTrack) cfTrack('generate_lead',{form_name:'ebook',ebook:slug,origem:origem}); }catch(x){}
+      st.textContent='Enviando...';ebtn.disabled=true;
+      var done=function(){
+        ebtn.disabled=false;ef.hidden=true;
+        var ok=document.getElementById('eb-done');ok.hidden=false;
+        var a=document.getElementById('eb-dl');try{a.focus();a.click();}catch(x){}
+      };
+      if(!keys.length){done();return;}
+      Promise.all(keys.map(function(k){
+        return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify(Object.assign({access_key:k,subject:'Lead e-book: '+tit,from_name:'Site Convivus (e-book)',replyto:mail,message:txt},d))})
+          .then(function(r){return r.ok;}).catch(function(){return false;});
+      })).then(done,done);
+    });
+  }
   var f=document.getElementById('msg-form');
   if(f){
     var C=window.CF_FORM||{};
